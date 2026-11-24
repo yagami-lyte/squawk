@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squawk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backBtn" class="back-btn" hidden aria-label="Back">&larr;</button>
+    <h1 class="brand">SQUAWK</h1>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main id="loginView" class="view">
+    <form id="loginForm" class="login-form">
+      <label for="passcodeInput" class="login-label">Enter passcode</label>
+      <input id="passcodeInput" type="text" inputmode="numeric" pattern="[0-9]*"
+        autocomplete="off" class="login-input" maxlength="12">
+      <button type="submit" class="login-btn">Unlock</button>
+      <p id="loginError" class="login-error" hidden></p>
+    </form>
+  </main>
+
+  <main id="listView" class="view" hidden>
+    <ul id="strips" class="strips"></ul>
+    <p id="emptyState" class="empty" hidden>No traffic. All agents idle.</p>
+  </main>
+
+  <main id="detailView" class="view" hidden>
+    <div class="detail-header">
+      <div id="detailTitle" class="callsign"></div>
+      <div id="detailStatus" class="status-pill"></div>
+    </div>
+    <div id="detailTabs" class="tabs"></div>
+    <div id="scrollback" class="scrollback"></div>
+    <div id="menuOptions" class="menu-options" hidden></div>
+    <form id="txForm" class="tx-bar">
+      <button type="button" id="stopBtn" class="stop-btn" aria-label="Interrupt">STOP</button>
+      <textarea id="txInput" rows="1" enterkeyhint="send"
+        placeholder="Type a message&hellip;" autocomplete="off"></textarea>
+      <button type="submit" id="txBtn" class="tx-btn" aria-label="Send">TX</button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

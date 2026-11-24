@@ -1,0 +1,11 @@
+{
+  "name": "squawk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile remote control for cmux sessions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
