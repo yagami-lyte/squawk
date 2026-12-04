@@ -264,7 +264,15 @@ body {
   margin: 10px 0;
 }
 
-.line-action { color: var(--text); font-weight: 600; }
+.line-action {
+  color: var(--text);
+  font-weight: 600;
+  background: rgba(167, 139, 250, 0.08);
+  border-left: 2px solid var(--accent);
+  padding: 4px 8px;
+  margin: 2px 0;
+  border-radius: 0 4px 4px 0;
+}
 
 .line-status { color: var(--text-dim); font-style: italic; }
 
@@ -272,11 +280,24 @@ body {
 
 .line-prompt { color: var(--normal); }
 
-.line-text { color: var(--text); }
+.line-text { color: var(--text); margin: 1px 0; }
 
 .line-statusfooter { color: var(--text-dim); font-size: 11px; }
 
 .line-prompt-empty { display: none; }
+
+.line-you {
+  background: var(--accent);
+  color: #17102b;
+  font-weight: 600;
+  align-self: flex-end;
+  margin: 10px 0 10px auto;
+  padding: 8px 12px;
+  border-radius: 12px 12px 2px 12px;
+  max-width: 82%;
+  width: fit-content;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
 
 .fresh { animation: fade-in 250ms ease-out both; }
 

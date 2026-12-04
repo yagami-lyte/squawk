@@ -130,6 +130,16 @@
     return div;
   }
 
+  function appendYouBubble(text) {
+    const nearBottom =
+      scrollback.scrollHeight - scrollback.scrollTop - scrollback.clientHeight < 40;
+    const div = document.createElement('div');
+    div.className = 'line line-you fresh';
+    div.textContent = text;
+    scrollback.appendChild(div);
+    if (nearBottom) scrollback.scrollTop = scrollback.scrollHeight;
+  }
+
   function renderScrollbackLines(lines) {
     const nearBottom =
       scrollback.scrollHeight - scrollback.scrollTop - scrollback.clientHeight < 40;
@@ -292,6 +302,7 @@
         body: JSON.stringify({ text, surfaceId: currentSurfaceId }),
       });
       txInput.value = '';
+      appendYouBubble(text);
       await refreshDetail();
     } catch (err) {
       if (err.status === 401) {
