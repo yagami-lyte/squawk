@@ -31,8 +31,25 @@
   let currentRef = null;
   let currentSurfaceId = null;
   let lastScrollbackLines = [];
+  let lastKnownType = null;
   let sessionTitles = {};
   let sessionStatuses = {};
+
+  const NO_GAP_TYPES = new Set(['blank', 'rule', 'prompt-empty']);
+
+  function lineGapFlags(lines, priorType) {
+    const flags = [];
+    let prevType = priorType;
+    for (const entry of lines) {
+      if (NO_GAP_TYPES.has(entry.type)) {
+        flags.push(false);
+        continue;
+      }
+      flags.push(prevType !== null && entry.type !== prevType);
+      prevType = entry.type;
+    }
+    return { flags, lastType: prevType };
+  }
 
   async function fetchJSON(url, options) {
     const res = await fetch(url, options);
@@ -123,9 +140,9 @@
     return a.type === b.type && a.text === b.text;
   }
 
-  function createLineElement(entry) {
+  function createLineElement(entry, gap) {
     const div = document.createElement('div');
-    div.className = `line line-${entry.type}`;
+    div.className = `line line-${entry.type}` + (gap ? ' line-gap' : '');
     if (entry.text) div.textContent = entry.text;
     return div;
   }
@@ -138,6 +155,7 @@
     div.textContent = text;
     scrollback.appendChild(div);
     if (nearBottom) scrollback.scrollTop = scrollback.scrollHeight;
+    return div;
   }
 
   function renderScrollbackLines(lines) {
@@ -150,16 +168,21 @@
       lastScrollbackLines.every((entry, i) => linesEqual(entry, lines[i]));
 
     if (isExtension) {
-      for (let i = lastScrollbackLines.length; i < lines.length; i++) {
-        const el = createLineElement(lines[i]);
+      const newLines = lines.slice(lastScrollbackLines.length);
+      const { flags, lastType } = lineGapFlags(newLines, lastKnownType);
+      newLines.forEach((entry, i) => {
+        const el = createLineElement(entry, flags[i]);
         el.classList.add('fresh');
         scrollback.appendChild(el);
-      }
+      });
+      lastKnownType = lastType;
     } else {
       scrollback.innerHTML = '';
-      for (const entry of lines) {
-        scrollback.appendChild(createLineElement(entry));
-      }
+      const { flags, lastType } = lineGapFlags(lines, null);
+      lines.forEach((entry, i) => {
+        scrollback.appendChild(createLineElement(entry, flags[i]));
+      });
+      lastKnownType = lastType;
     }
     lastScrollbackLines = lines;
 
@@ -179,7 +202,7 @@
       btn.type = 'button';
       btn.className = 'menu-option-btn' + (opt.isDefault ? ' is-default' : '');
       btn.textContent = `${opt.number}. ${opt.label}`;
-      btn.addEventListener('click', () => sendMessage(opt.number));
+      btn.addEventListener('click', () => sendMessage(opt.number, `${opt.number}. ${opt.label}`));
       menuOptions.appendChild(btn);
     }
     menuOptions.hidden = false;
@@ -201,6 +224,7 @@
     if (surfaceId === currentSurfaceId) return;
     currentSurfaceId = surfaceId;
     lastScrollbackLines = [];
+    lastKnownType = null;
     scrollback.innerHTML = '';
     refreshDetail();
   }
@@ -256,6 +280,7 @@
     currentRef = ref;
     currentSurfaceId = null;
     lastScrollbackLines = [];
+    lastKnownType = null;
     scrollback.innerHTML = '';
     detailTitle.textContent = sessionTitles[ref] || ref;
     detailStatus.textContent = STATUS_LABEL[sessionStatuses[ref]] || '';
@@ -291,20 +316,21 @@
     }
   });
 
-  async function sendMessage(text) {
+  async function sendMessage(text, displayText) {
     if (!text || !currentRef) return;
     txBtn.disabled = true;
     txBtn.classList.add('sent');
+    txInput.value = '';
+    const bubble = appendYouBubble(displayText !== undefined ? displayText : text);
     try {
       await fetchJSON(`/api/sessions/${encodeURIComponent(currentRef)}/send`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text, surfaceId: currentSurfaceId }),
       });
-      txInput.value = '';
-      appendYouBubble(text);
       await refreshDetail();
     } catch (err) {
+      bubble.classList.add('failed');
       if (err.status === 401) {
         showLogin();
       } else {
